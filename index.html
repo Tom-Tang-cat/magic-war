@@ -4197,10 +4197,10 @@ if(location.protocol==='file:' && location.hash==='#sukuna-studio'){
             <div class="ks-item-top">
               <div class="ks-meta">
                 <strong>九十九由基 · 强化开关</strong>
-                <small>开启：全部伤害 ×1.7，凰轮庇护每 3 秒充能。关闭：完全恢复原版数值与 10 秒充能。只影响九十九由基。</small>
+                <small>默认关闭。开启：全部伤害 ×1.7，凰轮庇护每 3 秒充能。关闭：完全恢复原版数值与 10 秒充能。只影响九十九由基。</small>
               </div>
               <div class="ks-ctl">
-                <button type="button" id="yukiBuffBtn" class="set-open" aria-pressed="true" onclick="toggleYukiBuff()">强化：开启（×1.7 · 3秒盾）</button>
+                <button type="button" id="yukiBuffBtn" class="set-open" aria-pressed="false" onclick="toggleYukiBuff()">强化：关闭（原版）</button>
               </div>
             </div>
           </div>
@@ -4208,10 +4208,10 @@ if(location.protocol==='file:' && location.hash==='#sukuna-studio'){
             <div class="ks-item-top">
               <div class="ks-meta">
                 <strong>乙骨忧太 · 强化开关</strong>
-                <small>开启：袈裟斩冷却 6 秒、伤害 150，命中后立刻刷新 Q 冷却并获得 1 个储存术式；雅各布天梯取消前摇、F 冷却减半（6 秒 → 3 秒）；纯爱大炮持续时间 +30%（5 秒 → 6.5 秒）。关闭：完全恢复原版。只影响乙骨忧太。</small>
+                <small>开启：袈裟斩冷却 6 秒、伤害 150，命中后立刻刷新 Q 冷却并获得 1 个储存术式；雅各布天梯取消前摇、F 冷却减半（6 秒 → 3 秒）；纯爱大炮持续时间 +30%（5 秒 → 6.5 秒）。默认关闭。关闭：完全恢复原版。只影响乙骨忧太。</small>
               </div>
               <div class="ks-ctl">
-                <button type="button" id="yutaBuffBtn" class="set-open" aria-pressed="true" onclick="toggleYutaBuff()">强化：开启（点击关闭）</button>
+                <button type="button" id="yutaBuffBtn" class="set-open" aria-pressed="false" onclick="toggleYutaBuff()">强化：关闭（点击开启）</button>
               </div>
             </div>
           </div>
@@ -86211,8 +86211,8 @@ window.XXJZ_UPDATE_NOTICE = {
 if (typeof CHARS === 'undefined' || typeof SKILL === 'undefined' || typeof RIG === 'undefined') return;
 
 var YUKI_BUFF_KEY = 'xxjz.yukiBuff.v1';
-var yukiBuff = true;
-try { var ybv = localStorage.getItem(YUKI_BUFF_KEY); if (ybv === '0') yukiBuff = false; } catch (e) {}
+var yukiBuff = false;
+try { var ybv = localStorage.getItem(YUKI_BUFF_KEY); if (ybv === '1') yukiBuff = true; } catch (e) {}
 var YUKI_PASSIVE_OFF = CHARS.yuki.passive;
 var YUKI_PASSIVE_ON = '被动「星之怒」：离敌人越近，伤害越高。被动「凰轮庇护」：每 3 秒自动获得一次庇护，抵消一次受击并短暂无敌。';
 window.yukiBuffOn = function(){ return !!yukiBuff; };
@@ -86223,10 +86223,10 @@ function simoApplyYukiRecharge(){
 }
 simoApplyYukiRecharge();
 
-/* ---------- 乙骨忧太 · 专属强化开关（默认开启） ---------- */
+/* ---------- 乙骨忧太 · 专属强化开关（默认关闭） ---------- */
 var YUTA_BUFF_KEY = 'xxjz.yutaBuff.v1';
-var yutaBuff = true;
-try { var ytb = localStorage.getItem(YUTA_BUFF_KEY); if (ytb === '0') yutaBuff = false; } catch (e) {}
+var yutaBuff = false;
+try { var ytb = localStorage.getItem(YUTA_BUFF_KEY); if (ytb === '1') yutaBuff = true; } catch (e) {}
 window.yutaBuffOn = function(){ return !!yutaBuff; };
 var YUTA_DESC_OFF = {
   e: CHARS.yuta.skills.e.desc, f: CHARS.yuta.skills.f.desc, r: CHARS.yuta.skills.r.desc,
