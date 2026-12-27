@@ -47439,11 +47439,6 @@ function drawShrineSlashLayer() {
   }
 }
 function drawEffects(hideDomains = false) {
-  // 西蒙海耶「凛冬将至」：雪林是纯背景层，先于其它领域与场地特效绘制，
-  // 避免整屏雪景遮住其它领域的水面、穿血等世界层画面。
-  if (!hideDomains && typeof simoDrawDomain === 'function') {
-    for (const sd of domains) if (sd.type === 'simo') simoDrawDomain(clashDomainVisual(sd));
-  }
   // 空间斩的蓄力预警和斩击不在这里画 —— 领域背景会铺满全屏把它盖掉。
   // 已抽到 drawSpaceSlashTop()，由 render() 在所有图层（含领域前景、UI、闪白）之后调用。
   // 领域背景
@@ -47512,6 +47507,11 @@ function drawEffects(hideDomains = false) {
       drawMgDomain(d);
     }
     if (d.type === 'yuki') drawYukiSky(d);
+  }
+  // 西蒙海耶「凛冬将至」：在全部领域背景之后、场地弹幕/穿血等世界层之前画雪林，
+  // 避免被另一片领域背景盖住，也不遮住 Abyss 的水仿·穿血。
+  if (!hideDomains && typeof simoDrawDomain === 'function') {
+    for (const sd of domains) if (sd.type === 'simo') simoDrawDomain(clashDomainVisual(sd));
   }
   drawUraumeIce(true);
   if (train() && !TRAIN.live) drawDummy();
@@ -50712,7 +50712,7 @@ function clashSceneDomain(key, owner, target, age, boss, active) {
     case 'jogo': d.dur = JOGO.rDur; drawJogoDomain(d); break;
     case 'mahito': d.dur = MAHITO.domDur; drawMahitoDomain(d); break;
     case 'yuki': drawYukiSky(d); break;
-    case 'simo': d.dur = 720; if (typeof simoDrawDomain === 'function') simoDrawDomain(d); break;
+    case 'simo': d.dur = 600; if (typeof simoDrawDomain === 'function') simoDrawDomain(d); break;
   }
 }
 function drawClashScene(c) {
@@ -85306,13 +85306,13 @@ function simoScopePos(dom) {
   if (!f) return out;
   var h = f.h || 66;
   var by = f.y - h * .5, hy = f.y - h * .84;
-  if (t >= 120) {
-    var ph = (t - 120) % 120;
+  if (t >= 90) {
+    var ph = (t - 90) % 90;
     if (ph < 6) { var k = ph / 6; k = k * k * (3 - 2 * k); out.x = W / 2 + (f.x - W / 2) * k; out.y = H / 2 + (by - H / 2) * k; out.zone = 'sweepBody'; }
     else if (ph < 22) { out.x = f.x; out.y = by; out.zone = 'body'; }
     else if (ph < 28) { var k2 = (ph - 22) / 6; k2 = k2 * k2 * (3 - 2 * k2); out.x = f.x; out.y = by + (hy - by) * k2; out.zone = 'sweepHead'; }
-    else if (ph < 42) { out.x = f.x; out.y = hy; out.zone = 'head'; }
-    else if (ph < 48) { var k3 = (ph - 42) / 6; k3 = k3 * k3 * (3 - 2 * k3); out.x = f.x + (W / 2 - f.x) * k3; out.y = hy + (H / 2 - hy) * k3; out.zone = 'return'; }
+    else if (ph < 38) { out.x = f.x; out.y = hy; out.zone = 'head'; } // 10f（约 0.17s），比旧 14f 缩短约 30%
+    else if (ph < 44) { var k3 = (ph - 38) / 6; k3 = k3 * k3 * (3 - 2 * k3); out.x = f.x + (W / 2 - f.x) * k3; out.y = hy + (H / 2 - hy) * k3; out.zone = 'return'; }
   }
   return out;
 }
@@ -85435,7 +85435,7 @@ window.simoE = function(){
   simoUncloak(a);
   simoAnnounce('雪 地 诱 饵', '「——雪地里，留下另一个我。」', '#d8e8f3', 54);
   var dir = a.facing || 1;
-  var d = { x: a.x, y: a.y, facing: dir, expire: frame + 240, actor: a, dead: false };
+  var d = { x: a.x, y: a.y, facing: dir, expire: frame + 240, actor: a, dead: false, blocks: 3 };
   st.decoys.push(d);
   var nx = a.x - dir * 220;
   try { a.x = battleX(a, nx); } catch (e) { a.x = nx; }
@@ -85478,7 +85478,7 @@ function simoDecoyHit(d, p) {
 
 window.simoF = function(){
   var a = gojo, st = simoState(a);
-  setCd('f', 480);
+  setCd('f', 720);
   simoUncloak(a);
   st.echoUntil = frame + 420;
   st.echoQueue = st.echoQueue || [];
@@ -85495,8 +85495,8 @@ window.simoR = function(){
   var a = gojo, st = simoState(a);
   if (simoDomainFor(a)) return;
   st.stormUntil = 0;
-  domains.push({ type: 'simo', owner: a, t: 0, dur: 720 });
-  simoAnnounce('领 域 展 开', '「凛冬将至」　「——冬天，是我的战场。」　12 秒雪原 · 瞄准镜每 2 秒索敌', '#d8e8f3', 150);
+  domains.push({ type: 'simo', owner: a, t: 0, dur: 600 });
+  simoAnnounce('领 域 展 开', '「凛冬将至」　「——冬天，是我的战场。」　10 秒雪原 · 每 1.5 秒索敌 · 头部停留 −30%', '#d8e8f3', 150);
   simoDoFlash('#d7f0ff', .48);
   simoShake(10);
   simoTone(120, 620, .4, 'sine', .055);
@@ -85586,7 +85586,12 @@ function simoUpdateDecoys(a, st) {
         var owner = p.cast && p.cast.caster;
         if (owner === a) continue;
         projs.splice(j, 1);
-        simoBreakDecoy(a, d);
+        d.blocks = Math.max(0, (d.blocks === undefined ? 3 : d.blocks) - 1);
+        simoBurst(d.x, d.y - 30, 12, '#eaf8ff', 3.4, 20);
+        simoAddFx(a, 'ring', d.x, d.y - 28, { r0: 8, r1: 72, life: 14, width: 2, color: '#e8f8ff' });
+        simoFloater(d.x, d.y - 82, '格挡 · 剩 ' + d.blocks + ' 次', '#deedff', 12);
+        simoTone(620, 420, .08, 'triangle', .03);
+        if (d.blocks <= 0) simoBreakDecoy(a, d);
         break;
       }
     }
@@ -86197,7 +86202,7 @@ function simoBuildDomainBg() {
 window.simoDrawDomain = function(dom) {
   if (typeof ctx === 'undefined' || !ctx) return;
   try { if (!simoDomainBg) simoDomainBg = simoBuildDomainBg(); } catch (e) {}
-  var t = (dom && dom.t) || 0, dur = (dom && dom.dur) || 720, i;
+  var t = (dom && dom.t) || 0, dur = (dom && dom.dur) || 600, i;
   var vis = Math.min(1, t / 14, Math.max(0, (dur - t) / 16));
   ctx.save(); ctx.globalAlpha = Math.max(.05, vis);
   if (simoDomainBg) ctx.drawImage(simoDomainBg, 0, 0, W, H);
@@ -86258,14 +86263,14 @@ window.simoDrawHud = function(){
 (function registerSimo(){
   if (CHARS.simo) return;
   CHARS.simo = {
-    name: '西蒙海耶', tag: '白色死神', hp: 1600, speed: 5.9, jumps: 4, color: '#d8e8f3',
+    name: '西蒙海耶', tag: '白色死神', hp: 1000, speed: 4, jumps: 3, color: '#d8e8f3',
     passive: '被动「白色死神」：120px 外伤害 +60%。站定 0.6 秒进入「雪隐」并获 0.2 秒无敌，下一发伤害 ×2，脱隐后仍保留一次伏击；受击后 0.5 秒内不能再次隐身。领域内站定只需 0.3 秒。',
     skills: {
       atk: { name: '莫辛-纳甘', cd: 24, desc: '27伤害，射程700，弹速36，可额外穿透2名敌人；85px 内改为 50伤害刺刀并重推。领域「凛冬将至」中改为狙杀：光点对准身体 120、头部 240，均吃伏击×2（并消耗伏击）。' },
       q: { name: '屏息', cd: 240, desc: '架枪 0.45 秒，沿白线贯穿所有敌人，造成 160 伤害，并可击落弹道上的敌方飞行道具' },
-      e: { name: '雪地诱饵', cd: 300, desc: '留下 4 秒持枪雪人并反向滑退 220px；雪人吸收飞行道具，破裂后 180px 内 100 伤害并减速 40% 2 秒' },
-      f: { name: '雪原回响', cd: 480, desc: '7 秒内每次 J / Q 开枪，0.4 秒后从同一弹道再射出一发 80% 伤害的回响弹；回响弹不会再次触发' },
-      r: { name: '领域展开·凛冬将至', cd: 1500, desc: '展开雪地森林领域 12 秒，可参与领域对拼。瞄准镜每 2 秒扫向敌人，普通攻击变为狙杀：光点对准身体 120、头部 240，可吃「雪隐」伏击×2（会消耗伏击）' },
+      e: { name: '雪地诱饵', cd: 300, desc: '留下 4 秒持枪雪人并反向滑退 220px；雪人可阻挡 3 次敌方飞行道具，破裂后 180px 内 100 伤害并减速 40% 2 秒' },
+      f: { name: '雪原回响', cd: 720, desc: '7 秒内每次 J / Q 开枪，0.4 秒后从同一弹道再射出一发 80% 伤害的回响弹；回响弹不会再次触发' },
+      r: { name: '领域展开·凛冬将至', cd: 1500, desc: '展开雪地森林领域 10 秒，可参与领域对拼。瞄准镜每 1.5 秒扫向敌人（头部停留缩短 30%），普通攻击变为狙杀：光点对准身体 120、头部 240，可吃「雪隐」伏击×2（会消耗伏击）' },
       blink: { name: '雪步', cd: 90, desc: '横向闪身 230px 并短暂无敌' }
     },
     win: { t: '白色死神', s: '「目标已清除。」' },
@@ -86275,9 +86280,9 @@ window.simoDrawHud = function(){
   PANEL.simo = {
     passive: '「雪距」120px 外伤害 +60%。站定 0.6 秒进入「雪隐」并获 0.2 秒短暂无敌，下一发伤害 ×2，脱隐后仍保留一次伏击；受击后 0.5 秒内不能再次隐身。领域「凛冬将至」内站定只需 0.3 秒。',
     q: '按住蓄力 0.45 秒，白线贯穿整条弹道上的所有敌人，造成 160 基础伤害；还能击落弹道上的敌方飞行道具。',
-    e: '原地留下 4 秒雪人诱饵并向后滑退 220px。诱饵吞掉飞行道具，破裂时对 180px 内敌人造成 100 伤害并减速 40% 2 秒。',
+    e: '原地留下 4 秒雪人诱饵并向后滑退 220px。诱饵可阻挡 3 次敌方飞行道具，破裂时对 180px 内敌人造成 100 伤害并减速 40% 2 秒。',
     f: '「雪原回响」：7 秒内每次 J / Q 开枪，0.4 秒后再从同一弹道射出一发 80% 伤害的回响弹；回响弹不会递归。',
-    r: '「领域展开·凛冬将至」：雪地森林领域持续 12 秒，冷却 25 秒，可参与领域对拼。瞄准镜从中央出现，每 2 秒极速移向对手；领域内普通攻击变为狙杀，光点对准身体 120 伤害、对准头部 240 伤害；狙杀同样可吃「雪隐」伏击加成 ×2（并消耗）。',
+    r: '「领域展开·凛冬将至」：雪地森林领域持续 10 秒，冷却 25 秒，可参与领域对拼。瞄准镜从中央出现，每 1.5 秒极速移向对手，头部停留时间缩短 30%；领域内普通攻击变为狙杀，光点对准身体 120 伤害、对准头部 240 伤害；狙杀同样可吃「雪隐」伏击加成 ×2（并消耗）。',
     atk: '27 伤害，射程 700，可穿透 2 名额外目标；85px 内自动刺刀（50 伤害并重推）。领域展开中变为狙杀：中身 120 / 爆头 240，可吃「雪隐」伏击×2（并消耗）。',
     blink: '雪步：横向闪避 230px，短暂无敌；离开雪隐会保留一次伏击机会。'
   };
