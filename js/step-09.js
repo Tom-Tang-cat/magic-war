@@ -1,0 +1,1 @@
+(function(){var ns=document.querySelectorAll('img[data-offline-src]');for(var i=0;i<ns.length;i++){var n=ns[i],v=n.getAttribute('data-offline-src');n.removeAttribute('data-offline-src');n.setAttribute('src',v);}})();
