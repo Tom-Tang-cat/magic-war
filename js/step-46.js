@@ -1,5 +1,5 @@
 
-/* 白色死神 · 西蒙海耶 —— 单文件离线版新增第19人；九十九由基 / 乙骨忧太 / 虎杖悠仁专属强化开关。 */
+/* 白色死神 · 西蒙海耶 —— 单文件离线版新增第19人；九十九由基 / 乙骨忧太 / 虎杖悠仁 / 五条悟专属强化开关。 */
 (function(){
 'use strict';
 if (typeof CHARS === 'undefined' || typeof SKILL === 'undefined' || typeof RIG === 'undefined') return;
@@ -84,6 +84,38 @@ function simoApplyYujiBuff(){
   } catch (e) {}
 }
 simoApplyYujiBuff();
+
+/* ---------- 五条悟 · 专属强化开关（默认关闭） ---------- */
+var GOJO_BUFF_KEY = 'xxjz.gojoBuff.v1';
+var gojoBuff = false;
+try { var gjb = localStorage.getItem(GOJO_BUFF_KEY); if (gjb === '1') gojoBuff = true; } catch (e) {}
+window.gojoBuffOn = function(){ return !!gojoBuff; };
+var GOJO_DESC_OFF = {
+  passive: CHARS.gojo.passive, q: CHARS.gojo.skills.q.desc, e: CHARS.gojo.skills.e.desc,
+  f: CHARS.gojo.skills.f.desc, r: CHARS.gojo.skills.r.desc,
+  pq: PANEL.gojo.q, pe: PANEL.gojo.e, pf: PANEL.gojo.f, pr: PANEL.gojo.r, pa: PANEL.gojo.atk, pp: PANEL.gojo.passive
+};
+var GOJO_DESC_ON = {
+  passive: '【强化】被动「无下限」：受伤时消耗咒力抵挡伤害，无法抵挡领域必中与魔虚罗适应攻击；无下限咒力充能速度翻倍。被动「反转术式」：持续自动回复体力。',
+  q: '【强化】术式顺转·苍：引力提升 50%，吸引范围提升 50%（140→210），并能牵引范围内的敌方飞行物。',
+  e: '【强化】术式反转·赫：伤害提升至 200，击退效果照旧。',
+  f: '【强化】虚式·茈：伤害提升至 450。',
+  r: '【强化】无量空处：领域持续时间提升 50%（8 秒 → 12 秒）。',
+  pq: '【强化】引力提升 50%，吸引范围提升 50%（140→210），并能牵引范围内的敌方飞行物。',
+  pe: '【强化】伤害提升至 200，击退效果照旧。',
+  pf: '【强化】伤害提升至 450。',
+  pr: '【强化】领域持续时间提升 50%（8 秒 → 12 秒）。',
+  pa: PANEL.gojo.atk,
+  pp: '【强化】无下限咒力充能速度翻倍；其余被动效果照旧。'
+};
+function simoApplyGojoBuff(){
+  try {
+    var d = gojoBuff ? GOJO_DESC_ON : GOJO_DESC_OFF;
+    CHARS.gojo.passive = d.passive; CHARS.gojo.skills.q.desc = d.q; CHARS.gojo.skills.e.desc = d.e; CHARS.gojo.skills.f.desc = d.f; CHARS.gojo.skills.r.desc = d.r;
+    PANEL.gojo.passive = d.pp; PANEL.gojo.q = d.pq; PANEL.gojo.e = d.pe; PANEL.gojo.f = d.pf; PANEL.gojo.r = d.pr; PANEL.gojo.atk = d.pa;
+  } catch (e) {}
+}
+simoApplyGojoBuff();
 
 var SIMO = window.Simo = { value: 1 };
 
@@ -1281,6 +1313,18 @@ function simoSyncButton(){
     sbu.textContent = onU ? '强化：开启（点击关闭）' : '强化：关闭（点击开启）';
     sbu.setAttribute('aria-pressed', String(onU));
   }
+  var onG = !!(window.gojoBuffOn && window.gojoBuffOn());
+  var qg = document.getElementById('gojoBuffQuick');
+  if (qg) {
+    qg.style.display = (typeof charKey !== 'undefined' && charKey === 'gojo') ? 'block' : 'none';
+    qg.textContent = onG ? '强化 ON · Q吸弹 · 茈500范围+50% · 领域12秒' : '强化 OFF · 原版';
+    qg.setAttribute('aria-pressed', String(onG));
+  }
+  var sbg = document.getElementById('gojoBuffBtn');
+  if (sbg) {
+    sbg.textContent = onG ? '强化：开启（点击关闭）' : '强化：关闭（点击开启）';
+    sbg.setAttribute('aria-pressed', String(onG));
+  }
 }
 window.simoSyncYukiUI = simoSyncButton;
 window.toggleYukiBuff = function(force){
@@ -1303,6 +1347,14 @@ window.toggleYujiBuff = function(force){
   yujiBuff = (typeof force === 'boolean') ? force : !yujiBuff;
   try { localStorage.setItem(YUJI_BUFF_KEY, yujiBuff ? '1' : '0'); } catch (e) {}
   simoApplyYujiBuff();
+  simoSyncButton();
+  try { if (typeof renderPanel === 'function' && typeof charKey !== 'undefined') renderPanel(charKey, true); } catch (e) {}
+  simoSyncButton();
+};
+window.toggleGojoBuff = function(force){
+  gojoBuff = (typeof force === 'boolean') ? force : !gojoBuff;
+  try { localStorage.setItem(GOJO_BUFF_KEY, gojoBuff ? '1' : '0'); } catch (e) {}
+  simoApplyGojoBuff();
   simoSyncButton();
   try { if (typeof renderPanel === 'function' && typeof charKey !== 'undefined') renderPanel(charKey, true); } catch (e) {}
   simoSyncButton();
@@ -1334,8 +1386,16 @@ window.toggleYujiBuff = function(force){
     qu.style.cssText = 'display:none;position:absolute;right:14px;top:24px;z-index:7;border:1px solid #ffb5b5;background:#211a31dd;color:#ffd7d7;font:700 10px/1.25 Microsoft YaHei,sans-serif;letter-spacing:.02em;padding:4px 8px;cursor:pointer;border-radius:2px';
     prof.appendChild(qu);
   }
+  if (prof && !document.getElementById('gojoBuffQuick')) {
+    var qg = document.createElement('button');
+    qg.id = 'gojoBuffQuick'; qg.type = 'button';
+    qg.title = '五条悟专属强化：Q引力/范围+50%并吸引敌方飞行物 / E 200 / 茈500范围+50% / F 450 / 无下限充能×2 / 无量空处12秒';
+    qg.onclick = function(){ window.toggleGojoBuff(); };
+    qg.style.cssText = 'display:none;position:absolute;right:14px;top:24px;z-index:7;border:1px solid #9fd8ff;background:#211a31dd;color:#dcefff;font:700 10px/1.25 Microsoft YaHei,sans-serif;letter-spacing:.02em;padding:4px 8px;cursor:pointer;border-radius:2px';
+    prof.appendChild(qg);
+  }
   var s = document.createElement('style');
-  s.textContent = '#yukiBuffQuick:hover,#yutaBuffQuick:hover,#yujiBuffQuick:hover{background:#3b2f52ee!important}#yukiBuffQuick[aria-pressed="true"]{color:#fff3bd;border-color:#ffe7a6}#yutaBuffQuick[aria-pressed="true"]{color:#e8f6ff;border-color:#bfe4ff}#yujiBuffQuick[aria-pressed="true"]{color:#ffe2e2;border-color:#ffb5b5}#yukiBuffBtn[aria-pressed="true"],#yutaBuffBtn[aria-pressed="true"],#yujiBuffBtn[aria-pressed="true"]{background:rgba(255,215,106,.18)!important}#yukiBuffBtn[aria-pressed="false"],#yutaBuffBtn[aria-pressed="false"],#yujiBuffBtn[aria-pressed="false"]{opacity:.8}';
+  s.textContent = '#yukiBuffQuick:hover,#yutaBuffQuick:hover,#yujiBuffQuick:hover,#gojoBuffQuick:hover{background:#3b2f52ee!important}#yukiBuffQuick[aria-pressed="true"]{color:#fff3bd;border-color:#ffe7a6}#yutaBuffQuick[aria-pressed="true"]{color:#e8f6ff;border-color:#bfe4ff}#yujiBuffQuick[aria-pressed="true"]{color:#ffe2e2;border-color:#ffb5b5}#gojoBuffQuick[aria-pressed="true"]{color:#f0fbff;border-color:#9fd8ff}#yukiBuffBtn[aria-pressed="true"],#yutaBuffBtn[aria-pressed="true"],#yujiBuffBtn[aria-pressed="true"],#gojoBuffBtn[aria-pressed="true"]{background:rgba(255,215,106,.18)!important}#yukiBuffBtn[aria-pressed="false"],#yutaBuffBtn[aria-pressed="false"],#yujiBuffBtn[aria-pressed="false"],#gojoBuffBtn[aria-pressed="false"]{opacity:.8}';
   document.head.appendChild(s);
   var orig = window.renderPanel;
   if (typeof orig === 'function' && !orig.__simoWrapped) {

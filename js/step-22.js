@@ -14200,7 +14200,7 @@ function gojoQ() {
   r: 16,
   t: 0,
   life: 240,
-  pullR: 140,
+  pullR: gojoBluePullR(),
   blastR: 175,
   endX: o
  }), announce("术式顺转 · 苍", "—— 收束吧。", "#7ecbff", 60), burst(e, t, 16, "#7ecbff", 5), sfx.blue()
@@ -14233,6 +14233,29 @@ const RED_PUSH_SPD = 6,
  RED_PIN_HOLD = 60,
  RED_PIN_HOLD_WALL = 110,
  GOJO_FUSE_R = 140;
+
+/* 五条悟 · 专属强化开关（由 simo.js 提供 window.gojoBuffOn；默认关闭） */
+function gojoBuffActive() {
+ return typeof window.gojoBuffOn === "function" && !!window.gojoBuffOn()
+}
+function gojoBluePullR() {
+ return gojoBuffActive() ? 210 : 140
+}
+function gojoRedDamage() {
+ return gojoBuffActive() ? 200 : 55 * GOJO_DMG_MULT
+}
+function gojoPurpleDamage() {
+ return gojoBuffActive() ? 450 : 230 * GOJO_DMG_MULT
+}
+function gojoVoidPurpleDamage() {
+ return gojoBuffActive() ? 500 : 300
+}
+function gojoVoidPurpleBlastR() {
+ return gojoBuffActive() ? 262.5 : 175
+}
+function gojoFuseR() {
+ return gojoBuffActive() ? GOJO_FUSE_R * 1.5 : GOJO_FUSE_R
+}
 
 function redPinTail(e, t) {
  return (t ? RED_PIN_HOLD_WALL : RED_PIN_HOLD) + Math.max(0, e.redBonus || 0)
@@ -14295,7 +14318,7 @@ function gojoR() {
  }) : (brawl() || (sukuna.domainStun = 360, agitoTarget() && (agitoTarget().domainStun = 360)), domains.push({
   type: "void",
   t: 0,
-  dur: 480,
+  dur: gojoBuffActive() ? 720 : 480,
   owner: gojo,
   cast: CAST || null,
   voidTarget: brawl() ? sukuna : null
@@ -26033,7 +26056,7 @@ function update() {
    }
    e.mFinal === 0 && mahoragaFinalRelease(e)
   }
-  e.blinkBuff > 0 && e.blinkBuff--, e.key === "gojo" && !n && e.hp > 0 && (e.limitless < e.limitlessMax ? ++e.limitlessT >= 300 && (e.limitlessT = 0, e.limitless++, gojoClearBurn(e)) : e.limitlessT = 0), e.hurtT > 0 && e.hurtT--, e.abyssShock > 0 && !i && e.abyssShock--, e.ryoWardT > 0 && (e.ryoWardT--, ryoClearControl(e)), e.ryoEHold > 0 && e.ryoEHold--, e.ryoHeld > 0 && e.ryoHeld--, e.field > 0 && e.field--, e.spear > 0 && e.spear--, e.key === "yuta" && (yutaMimicTick(), e.shieldReady || e.shieldCd > 0 && (e.shieldCd--, e.shieldCd === 0 && e.hp > 0 && (e.shieldReady = !0, floater(e.x, e.y - e.h - 30, "里香的庇护 · 已补充", "#a8d8ff", 16), fxRings.push({
+  e.blinkBuff > 0 && e.blinkBuff--, e.key === "gojo" && !n && e.hp > 0 && (e.limitless < e.limitlessMax ? ++e.limitlessT >= (gojoBuffActive() ? 150 : 300) && (e.limitlessT = 0, e.limitless++, gojoClearBurn(e)) : e.limitlessT = 0), e.hurtT > 0 && e.hurtT--, e.abyssShock > 0 && !i && e.abyssShock--, e.ryoWardT > 0 && (e.ryoWardT--, ryoClearControl(e)), e.ryoEHold > 0 && e.ryoEHold--, e.ryoHeld > 0 && e.ryoHeld--, e.field > 0 && e.field--, e.spear > 0 && e.spear--, e.key === "yuta" && (yutaMimicTick(), e.shieldReady || e.shieldCd > 0 && (e.shieldCd--, e.shieldCd === 0 && e.hp > 0 && (e.shieldReady = !0, floater(e.x, e.y - e.h - 30, "里香的庇护 · 已补充", "#a8d8ff", 16), fxRings.push({
    x: e.x,
    y: e.y - e.h / 2,
    t: 0,
@@ -26504,11 +26527,26 @@ function update() {
        if (K) frame % 30 === 0 && floater(mahoraga.x, mahoraga.y - mahoraga.h - 14, "已适应 · 引力无效", "#ff6a6a", 14);
        else if (!m.boost) {
         const Q = 1 - Z / m.pullR,
-         N = -Math.sign(v) * (1.5 * Q + .3);
+         N = -Math.sign(v) * (1.5 * Q + .3) * (gojoBuffActive() ? 1.5 : 1);
         brawl() ? ($.bluePullX = ($.bluePullFrame === frame ? $.bluePullX : 0) + N, $.bluePullFrame = frame) : $.vx += N, $.pullHold = 3, frame % 5 === 0 && burst($.x, $.y - $.h / 2, 1, "#7ecbff", 2, 12)
        }
       }
       m.boost && Z < m.r + 30 && $.hp > 0 && ($.hySlow = 8), Z < m.r + 30 && frame % 12 === 0 && ($.key === "agito" ? hitAgito($, m.boost ? 3 : 8 * GOJO_DMG_MULT, "blue") : m.boost ? $ === mahoraga ? damageMahoraga(3, "blue") : damageSukuna(3, "blue") : $ === mahoraga ? damageMahoraga(8, "blue") : (damageSukuna(Math.round(8 * GOJO_DMG_MULT), "blue"), p.vx += (v === 0 ? 0 : -Math.sign(v)) * .8))
+     }
+     if (gojoBuffActive() && !m.boost) {
+      for (const $ of projectiles) {
+       if ($ === m || $.dead || $.spawnWait > 0 || $.type === "blue") continue;
+       const po = $.cast ? $.cast.caster : $.owner || (brawl() ? A : null),
+        hostile = po ? po !== w : !brawl() && $.type === "dismantle";
+       if (!hostile) continue;
+       const dx = m.x - $.x,
+        dy = m.y - $.y,
+        dd = Math.hypot(dx, dy);
+       if (dd < .5 || dd > m.pullR) continue;
+       const pull = Math.min(dd, (.65 + 2.4 * (1 - dd / m.pullR)) * 1.5);
+       $.x += dx / dd * pull, $.y += dy / dd * pull, $.gojoPullFrame = frame;
+       frame % 3 === 0 && burst($.x, $.y, 2, "#8fdcff", 2, 16);
+      }
      }
      if (frame % 2 === 0) {
       const $ = rand(0, Math.PI * 2),
@@ -26526,7 +26564,7 @@ function update() {
      }
      if (!m.fused && !hyDuelOn) {
       for (const $ of projectiles)
-       if (!($.type !== "redOrb" || !$.stalled) && !(Math.hypot($.x - m.x, $.y - m.y) > GOJO_FUSE_R)) {
+       if (!($.type !== "redOrb" || !$.stalled) && !(Math.hypot($.x - m.x, $.y - m.y) > gojoFuseR())) {
         if (gojo.limitless < 3) {
          frame % 20 === 0 && floater(m.x, m.y - 40, "无下限不足 · 无法融合", "#c8a8ff", 14);
          continue
@@ -26541,7 +26579,7 @@ function update() {
          t: 0,
          life: 260,
          fuse: 54,
-         blastR: 175,
+         blastR: gojoVoidPurpleBlastR(),
          cast: brawl() ? {
           caster: w,
           target: p
@@ -26601,8 +26639,8 @@ function update() {
      });
      const I = m.dir || Math.sign(m.vx) || 1,
       U = agitoTarget();
-     if (U && !m.hitAgi && Math.abs(U.x - m.x) < m.r + 30 && Math.abs(U.y - U.h / 2 - m.y) < m.r + 50 && (m.hitAgi = !0, hitAgito(U, 55 * GOJO_DMG_MULT, "red"), blowAway(U, I, m.endX)), p.hp > 0 && !tbossGhost(p) && !m.hitS && !p.transforming && !p.spaceLock && Math.abs(p.x - m.x) < m.r + 26 && Math.abs(p.y - p.h / 2 - m.y) < m.r + 46) {
-      if (m.hitS = 1, damageSukuna(Math.round(55 * GOJO_DMG_MULT), "red", 0, !1, projOpts(m)), m.dead) {
+     if (U && !m.hitAgi && Math.abs(U.x - m.x) < m.r + 30 && Math.abs(U.y - U.h / 2 - m.y) < m.r + 50 && (m.hitAgi = !0, hitAgito(U, gojoRedDamage(), "red"), blowAway(U, I, m.endX)), p.hp > 0 && !tbossGhost(p) && !m.hitS && !p.transforming && !p.spaceLock && Math.abs(p.x - m.x) < m.r + 26 && Math.abs(p.y - p.h / 2 - m.y) < m.r + 46) {
+      if (m.hitS = 1, damageSukuna(Math.round(gojoRedDamage()), "red", 0, !1, projOpts(m)), m.dead) {
        projectiles.splice(C, 1);
        continue
       }
@@ -26611,7 +26649,7 @@ function update() {
      if (mahoraga && mahoraga.alive && !m.hitM && Math.abs(mahoraga.x - m.x) < m.r + 30 && Math.abs(mahoraga.y - mahoraga.h / 2 - m.y) < m.r + 50) {
       m.hitM = 1;
       const $ = !!mahoraga.adapted.red;
-      damageMahoraga(Math.round(55 * GOJO_DMG_MULT), "red"), $ || blowAway(mahoraga, I, m.endX), doShake(10), sfx.blueHit()
+      damageMahoraga(Math.round(gojoRedDamage()), "red"), $ || blowAway(mahoraga, I, m.endX), doShake(10), sfx.blueHit()
      }
     }
     if (m.type === "mahoAir") {
@@ -26670,14 +26708,14 @@ function update() {
        color: "#c07aff",
        size: rand(3, 6)
       }), p.hp > 0 && !tbossGhost(p) && !m.hitS && Math.abs(p.x - m.x) < m.r + 24 && Math.abs(p.y - p.h / 2 - m.y) < m.r + 44) {
-      if (m.hitS = 1, damageSukuna(Math.round(230 * GOJO_DMG_MULT), "purple", 0, !1, projOpts(m)), m.dead) {
+      if (m.hitS = 1, damageSukuna(Math.round(gojoPurpleDamage()), "purple", 0, !1, projOpts(m)), m.dead) {
        projectiles.splice(C, 1);
        continue
       }
       p.vx += Math.sign(m.vx) * 20, p.vy = -8, doShake(10), sfx.purpleHit()
      }
      const I = agitoTarget();
-     I && !m.hitAgi && Math.abs(I.x - m.x) < m.r + 28 && Math.abs(I.y - I.h / 2 - m.y) < m.r + 48 && (m.hitAgi = !0, hitAgito(I, 230 * GOJO_DMG_MULT, "purple"), I.stun = Math.max(I.stun, 40), I.vx += Math.sign(m.vx) * 20, I.vy = -8), mahoraga && mahoraga.alive && !m.hitM && Math.abs(mahoraga.x - m.x) < m.r + 28 && Math.abs(mahoraga.y - mahoraga.h / 2 - m.y) < m.r + 48 && (m.hitM = 1, damageMahoraga(Math.round(230 * GOJO_DMG_MULT), "purple"), mahoraga.stun = 40, doShake(10), sfx.purpleHit())
+     I && !m.hitAgi && Math.abs(I.x - m.x) < m.r + 28 && Math.abs(I.y - I.h / 2 - m.y) < m.r + 48 && (m.hitAgi = !0, hitAgito(I, gojoPurpleDamage(), "purple"), I.stun = Math.max(I.stun, 40), I.vx += Math.sign(m.vx) * 20, I.vy = -8), mahoraga && mahoraga.alive && !m.hitM && Math.abs(mahoraga.x - m.x) < m.r + 28 && Math.abs(mahoraga.y - mahoraga.h / 2 - m.y) < m.r + 48 && (m.hitM = 1, damageMahoraga(Math.round(gojoPurpleDamage()), "purple"), mahoraga.stun = 40, doShake(10), sfx.purpleHit())
     }
     if (m.type === "voidPurple") {
      if (m.t >= m.fuse) {
@@ -26704,7 +26742,7 @@ function update() {
        w: 4
       }), sfx.purpleHit();
       const I = agitoTarget();
-      I && Math.abs(I.x - m.x) < m.blastR && Math.abs(I.y - I.h / 2 - m.y) < m.blastR && hitAgito(I, 300, "voidPurple"), p.hp > 0 && !tbossGhost(p) && Math.abs(p.x - m.x) < m.blastR && Math.abs(p.y - p.h / 2 - m.y) < m.blastR && damageSukuna(300, "voidPurple", 0, !0), mahoraga && mahoraga.alive && Math.abs(mahoraga.x - m.x) < m.blastR && Math.abs(mahoraga.y - mahoraga.h / 2 - m.y) < m.blastR && damageMahoraga(300, "purple"), gojo.hp > 0 && Math.abs(gojo.x - m.x) < m.blastR + gPadX() && Math.abs(gojo.y - gojo.h / 2 - m.y) < m.blastR + gPadY() && (floater(gojo.x, gojo.y - gojo.h - 26, "被卷入 · -50", "#ff9a9a", 16), damageGojo(50, "purple")), projectiles.splice(C, 1);
+      I && Math.abs(I.x - m.x) < m.blastR && Math.abs(I.y - I.h / 2 - m.y) < m.blastR && hitAgito(I, gojoVoidPurpleDamage(), "voidPurple"), p.hp > 0 && !tbossGhost(p) && Math.abs(p.x - m.x) < m.blastR && Math.abs(p.y - p.h / 2 - m.y) < m.blastR && damageSukuna(gojoVoidPurpleDamage(), "voidPurple", 0, !0), mahoraga && mahoraga.alive && Math.abs(mahoraga.x - m.x) < m.blastR && Math.abs(mahoraga.y - mahoraga.h / 2 - m.y) < m.blastR && damageMahoraga(gojoVoidPurpleDamage(), "purple"), gojo.hp > 0 && Math.abs(gojo.x - m.x) < m.blastR + gPadX() && Math.abs(gojo.y - gojo.h / 2 - m.y) < m.blastR + gPadY() && (floater(gojo.x, gojo.y - gojo.h - 26, "被卷入 · -50", "#ff9a9a", 16), damageGojo(50, "purple")), projectiles.splice(C, 1);
       continue
      }
      if (frame % 3 === 0) {
@@ -41720,7 +41758,7 @@ function brawlFoeTick(e = !1) {
     const s = brawlFxSnapshot();
     fireCharged(), brawlStampFx(s, n)
    }
-   if (t.key === "gojo" && t.hp > 0 && (t.limitless < t.limitlessMax ? ++t.limitlessT >= BRAWL_RULES.gojoLimitlessRegenFrames && (t.limitlessT = 0, t.limitless++, gojoClearBurn(t)) : t.limitlessT = 0), t.key === "kashimo" && (t.amber > 0 ? (t.amber--, t.amberHealAcc = (t.amberHealAcc || 0) + 1, t.amberHealAcc >= BRAWL_AMBER_HEAL_FRAME && (t.amberHealAcc -= BRAWL_AMBER_HEAL_FRAME, t.hp > 0 && t.hp < t.maxHp && (t.hp = Math.min(t.maxHp, t.hp + AMBER_HEAL_AMT))), t.amber === 0 && (!!beamOf(t, "amber") || t.charging > 0 && t.chargeSkill === "r" ? t.amberPendingDeath = !0 : brawlAmberExhaust(t))) : t.collapse > 0 && t.collapse--), t.key === "hakari" && (hakariWardTick(t), t.jackpot > 0)) {
+   if (t.key === "gojo" && t.hp > 0 && (t.limitless < t.limitlessMax ? ++t.limitlessT >= BRAWL_RULES.gojoLimitlessRegenFrames / (gojoBuffActive() ? 2 : 1) && (t.limitlessT = 0, t.limitless++, gojoClearBurn(t)) : t.limitlessT = 0), t.key === "kashimo" && (t.amber > 0 ? (t.amber--, t.amberHealAcc = (t.amberHealAcc || 0) + 1, t.amberHealAcc >= BRAWL_AMBER_HEAL_FRAME && (t.amberHealAcc -= BRAWL_AMBER_HEAL_FRAME, t.hp > 0 && t.hp < t.maxHp && (t.hp = Math.min(t.maxHp, t.hp + AMBER_HEAL_AMT))), t.amber === 0 && (!!beamOf(t, "amber") || t.charging > 0 && t.chargeSkill === "r" ? t.amberPendingDeath = !0 : brawlAmberExhaust(t))) : t.collapse > 0 && t.collapse--), t.key === "hakari" && (hakariWardTick(t), t.jackpot > 0)) {
     if (t.jackpot--, t.healAcc = (t.healAcc || 0) + JP_HEAL_TOTAL / JP_DUR, t.healAcc >= 1) {
      const s = Math.floor(t.healAcc);
      t.healAcc -= s, t.hp = Math.min(t.maxHp, t.hp + s)
@@ -42706,7 +42744,7 @@ function trainNumbers() {
   i = r => (Math.max(0, r) / 60).toFixed(1) + "s",
   l = r => Math.round(clamp(r, 0, 1) * 100) + "%",
   s = e.key;
- if (s === "gojo") n("无下限咒力", (e.limitless | 0) + " / " + (e.limitlessMax | 0), "#b06cff", (e.limitless || 0) / Math.max(1, e.limitlessMax | 0)), n("下一格回充", e.limitless >= (e.limitlessMax | 0) ? "已 满" : i(300 - (e.limitlessT || 0)), "#cdb6ff", e.limitless >= (e.limitlessMax | 0) ? 1 : (300 - (e.limitlessT || 0)) / 300);
+ if (s === "gojo") n("无下限咒力", (e.limitless | 0) + " / " + (e.limitlessMax | 0), "#b06cff", (e.limitless || 0) / Math.max(1, e.limitlessMax | 0)), n("下一格回充", e.limitless >= (e.limitlessMax | 0) ? "已 满" : i((gojoBuffActive() ? 150 : 300) - (e.limitlessT || 0)), "#cdb6ff", e.limitless >= (e.limitlessMax | 0) ? 1 : ((gojoBuffActive() ? 150 : 300) - (e.limitlessT || 0)) / (gojoBuffActive() ? 150 : 300));
  else if (s === "yuji") n("黑闪概率", l(e.bfChance), "#ff5a6a", e.bfChance), n("每次黑闪", "+1%（上限 100%）", TRAIN_NUM_DIM), e.field > 0 && n("领域剩余", i(e.field), "#ffe9a8"), YR.on && YR.owner === e && n("领域判定", "完美 " + YR.perfect + " · 失误 " + YR.miss, "#ffd2c8");
  else if (s === "higuruma") {
   const r = Math.min(CRIME_MAX, t && t.crime || 0);
