@@ -1,3 +1,63 @@
 
-(function(){"use strict";const M="xxjz.net.bench.v1",A=()=>Math.floor((Date.now()+288e5)/864e5);let a=null,b=!1;try{a=JSON.parse(localStorage.getItem(M))}catch(i){}function O(){return!b&&!!a&&a.day===A()&&Number.isFinite(a.fps)&&a.fps>=55&&["low","mid","high"].includes(a.q)}function q(i){return a&&QUALITY_CAPS[a.q]<QUALITY_CAPS[i]?a.q:i}function C(i){a=i;try{localStorage.setItem(M,JSON.stringify(i))}catch(n){}}function N(i,n){const s=battleCanvasWidth(cv.clientWidth||960,Math.min(window.devicePixelRatio||1,2),QUALITY_CAPS[n]);i.width=s,i.height=Math.round(s*9/16);const e=i.getContext("2d"),c=n==="low",y=Array.from({length:c?48:104},(l,r)=>({x:480,y:330,vx:Math.cos(r*2.4)*(3+r%7),vy:-2-r%12,age:r%34}));return function(l){e.setTransform(s/960,0,0,s/960,0,0),drawBrawlHyMapTo(e,"kyoto-3",l/1e3,!0)||(e.fillStyle="#15152b",e.fillRect(0,0,960,540));const r=70+Math.abs(Math.sin(l*.003))*145;for(let t=0;t<2;t++){const h=t?-1:1,u=t?"yuji":"gojo",m=(RIG.CHARS[u].gameScale||RIG_SCALE)*1.45;e.save(),e.translate(480-h*r,440),e.scale(m*h,m),RIG.draw(e,u,null,RIG.walkOf(u,l*.009)),e.restore()}e.save(),e.globalCompositeOperation="lighter",c||(e.shadowBlur=8,e.shadowColor="#7ceaff");for(const t of y)t.x+=t.vx,t.y+=t.vy,t.vy+=.55,(++t.age>=34||t.y>445||Math.abs(Math.abs(t.x-480)-r)<7&&t.y>310)&&(t.x=480,t.y=345,t.vy=-4-Math.abs(t.vx),t.age=0),e.fillStyle=t.vx<0?"#51baff":"#ff916c",e.fillRect(t.x,t.y,t.vx*1.8,3);e.restore()}}function R(i){if(b||ROOM.channel||ROOM.busy||NETG.on)return;b=!0;const n=document.createElement("div");n.id="netPerfDialog",n.setAttribute("role","dialog"),n.setAttribute("aria-modal","true"),n.style.cssText="position:fixed;left:0;top:0;width:100%;height:100%;background:#090917fa;z-index:2147483645;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;font:15px/1.55 sans-serif;touch-action:none",n.innerHTML='<b style="color:#ffdc82;font-size:18px">联机性能检测 · 最低 55 FPS</b><canvas style="width:auto;height:42%;max-width:86%;margin:8px;box-shadow:none"></canvas><p style="max-width:90%"></p><div><button type="button">重新检测</button><button type="button">返回主菜单</button></div>';const s=n.querySelector("canvas"),e=n.querySelector("p"),c=n.querySelectorAll("button");for(const o of c)o.style.cssText="margin:6px;padding:7px 16px;border:1px solid #ac90ea;background:#30274c;color:white;font-size:14px;cursor:pointer";document.body.appendChild(n);let y=0,l=!1,r=!1;function t(){l=!1,cancelAnimationFrame(y),s.width=s.height=1,s.style.display="none",c[0].style.display=""}function h(){r=!0,t(),n.remove(),b=!1,document.removeEventListener("visibilitychange",p),window.removeEventListener("resize",p),document.removeEventListener("keydown",m,!0)}function u(){h(),roomScreen.hidden||backFromFriendRoom()}function m(o){o.key==="Escape"&&u(),o.key!=="Tab"&&o.key!=="Enter"&&o.key!==" "&&o.preventDefault(),o.stopImmediatePropagation()}function p(){l&&(t(),e.textContent="检测中断，请保持游戏在前台、屏幕方向不变，重新检测。")}function T(o){t(),console.error("net benchmark",o),e.textContent="检测未完成，请重新检测或重新打开游戏。"}function w(o,v){l=!0,s.style.display="block",c[0].style.display="none";let I,g=null,L=0,F=-1,k=null;try{I=N(s,o)}catch(f){T(f);return}function P(f){if(!(r||!l)){if(document.hidden){p();return}try{k===null&&(k=f),I(f),f-k>=800&&(g===null?g=f:L++);const d=g===null?0:f-g,S=Math.ceil((4200-d)/1e3);if(F!==S&&(F=S,e.textContent=(v?"低画质复测":"正在模拟对战")+" · 请保持前台 · "+Math.max(0,S)+" 秒"),d<4200){y=requestAnimationFrame(P);return}const x=L*1e3/d;if(x<55&&!v){w("low",!0);return}if(x<55){C(null),t(),e.textContent="低画质实测 "+Math.floor(x*10)/10+" FPS，暂不能联机。请关闭省电模式、清理后台后重试。单机不受影响。";return}C({day:A(),q:o,fps:x}),h(),i(),sysToast("联机检测通过 · "+Math.floor(x)+" FPS"+(v?" · 联机使用低画质":""),2200)}catch(d){if(r)throw d;T(d)}}}y=requestAnimationFrame(P)}c[0].onclick=()=>w(qualityNow(),!1),c[1].onclick=u,document.addEventListener("keydown",m,!0),document.addEventListener("visibilitychange",p),window.addEventListener("resize",p),w(qualityNow(),!1)}window.NetGate={ready:O,check:R,limit:q};const E=document.getElementById("netRetest");E.style.cssText="background:#342953;color:#ffdc82;border:1px solid #856aa9;border-radius:4px;font:inherit;cursor:pointer",E.onclick=()=>R(openFriendRoom)})();
+(function () {
+  'use strict';
+  function TRUE() { return true; }
+  function FALSE() { return false; }
+  function assign(name, fn) { try { window[name] = fn; } catch (e) {} }
 
+  function patchToyUnlock() {
+    var tu = window.ToyUnlock;
+    if (!tu) return;
+    if (tu.__offlineAllUnlocked) return;
+    try {
+      var origList = tu.activityList;
+      if (typeof origList === 'function') {
+        tu.activityList = function () {
+          var rows = origList.apply(this, arguments);
+          if (rows && rows.length) for (var i = 0; i < rows.length; i++) rows[i].available = true;
+          return rows;
+        };
+      }
+      tu.hasFullAccess = TRUE;
+      tu.isAuthorPreview = TRUE;
+      tu.hasMonthlyCharge = TRUE;
+      tu.youthAvailable = TRUE;
+      tu.titleChargeState = TRUE;
+      tu.isUnlocked = TRUE;
+      tu.isLocked = function () { return false; };
+      tu.__offlineAllUnlocked = true;
+    } catch (e) {}
+  }
+
+  function patchGameFunctions() {
+    ['toyAuthorPreview', 'toyFullAccess', 'catSkinAccess', 'youthVideoReady',
+     'characterSkinVisible', 'characterSkinUnlocked', 'isEmoteOwned'].forEach(function (n) { assign(n, TRUE); });
+    ['charLockedKey', 'bwMyCharLocked'].forEach(function (n) { assign(n, FALSE); });
+  }
+
+  function patchOtherSystems() {
+    try { if (window.CheckinRewards && typeof window.CheckinRewards.ownsSkin === 'function') window.CheckinRewards.ownsSkin = TRUE; } catch (e) {}
+    try { if (window.ActivityProgress && typeof window.ActivityProgress.owns === 'function') window.ActivityProgress.owns = TRUE; } catch (e) {}
+    try { if (window.HuaiyuStory && typeof window.HuaiyuStory.hasUnbrokenEnding === 'function') window.HuaiyuStory.hasUnbrokenEnding = TRUE; } catch (e) {}
+  }
+
+  function refreshUnlockedUI() {
+    try { if (typeof window.loadEmoteLoadout === 'function') window.loadEmoteLoadout(); } catch (e) {}
+    try { if (typeof window.rebuildEmoteMenu === 'function') window.rebuildEmoteMenu(); } catch (e) {}
+    try { if (typeof window.renderEmoteConfig === 'function') window.renderEmoteConfig(); } catch (e) {}
+    try { if (typeof window.applyCharLock === 'function') window.applyCharLock(); } catch (e) {}
+    try { if (typeof window.syncCharLock === 'function') window.syncCharLock(); } catch (e) {}
+  }
+
+  function applyAll() {
+    patchToyUnlock();
+    patchGameFunctions();
+    patchOtherSystems();
+    refreshUnlockedUI();
+  }
+  window.__offlineApplyAllUnlocked = applyAll;
+  window.__offlineAllUnlocked = true;
+  applyAll();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyAll, { once: true });
+  try { window.openFriendRoom = function () { if (typeof window.sysToast === 'function') window.sysToast('离线版已移除联机功能', 2200); }; } catch (e) {}
+})();
